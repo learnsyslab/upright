@@ -73,16 +73,30 @@ def _build_dynamic_obstacle_model(obstacles):
     return model, geom_model
 
 
-def _append_model(
-    robot, geom, model, geom_model, frame_index=0, placement=pinocchio.SE3.Identity()
-):
-    """Append models to create new models."""
+def _append_model(robot, geom, model, geom_model):
+    """Append models to create new models.
+
+    The joints of `model` come before the robot joints in the new model.
+    """
+    frame_index = 0
+    placement = pinocchio.SE3.Identity()
+
     new_model, new_collision_model = pinocchio.appendModel(
         robot.model, model, geom.collision_model, geom_model, frame_index, placement
     )
     _, new_visual_model = pinocchio.appendModel(
         robot.model, model, geom.visual_model, geom_model, frame_index, placement
     )
+
+    # since Pinocchio 2.7.1 appendModel puts the robot joints first, unless we
+    # swap the models
+    if new_model.names[1] != model.names[1]:
+        new_model, new_collision_model = pinocchio.appendModel(
+            model, robot.model, geom_model, geom.collision_model, frame_index, placement
+        )
+        _, new_visual_model = pinocchio.appendModel(
+            model, robot.model, geom_model, geom.visual_model, frame_index, placement
+        )
 
     new_robot = UprightRobotKinematics(new_model, robot.mapping, robot.tool_link_name)
     new_geom = UprightRobotGeometry(new_robot, new_collision_model, new_visual_model)

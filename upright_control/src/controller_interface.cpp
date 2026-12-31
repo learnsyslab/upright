@@ -202,6 +202,17 @@ ControllerInterface::ControllerInterface(const ControllerSettings& settings)
                 model, dyn_obs_model, geom_model, dyn_obs_geom_model, 0,
                 pinocchio::SE3::Identity(), new_model, new_geom_model);
 
+            // The obstacle joints have to come first (see
+            // SystemPinocchioMapping), but since Pinocchio 2.7.1 appendModel
+            // puts them after the robot joints, unless we swap the models
+            if (new_model.names[1] != dyn_obs_model.names[1]) {
+                new_model = ocs2::PinocchioInterface::Model();
+                new_geom_model = pinocchio::GeometryModel();
+                pinocchio::appendModel(
+                    dyn_obs_model, model, dyn_obs_geom_model, geom_model, 0,
+                    pinocchio::SE3::Identity(), new_model, new_geom_model);
+            }
+
             pinocchio_interface_ptr.reset(
                 new ocs2::PinocchioInterface(new_model));
             geom_interface = ocs2::PinocchioGeometryInterface(new_geom_model);
