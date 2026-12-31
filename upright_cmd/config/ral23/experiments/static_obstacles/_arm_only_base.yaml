@@ -32,6 +32,11 @@ controller:
   mpc:
     time_horizon: 2.0
 
+  sqp:
+    hpipm:
+      slacks:
+        enabled: true
+
   tracking:
     use_projectile: false
 
