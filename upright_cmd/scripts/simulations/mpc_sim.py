@@ -202,21 +202,11 @@ def main():
                 logger.append("alignment_cost", alignment_constraints)
 
             if model.settings.obstacle_settings.enabled:
-                if (
-                    model.settings.obstacle_settings.constraint_type
-                    == ctrl.bindings.ConstraintType.Soft
-                ):
-                    obs_constraints = (
-                        ctrl_manager.mpc.getSoftStateInequalityConstraintValue(
-                            "obstacle_avoidance", t, x
-                        )
+                obs_constraints = (
+                    ctrl_manager.mpc.getStateInputInequalityConstraintValue(
+                        "obstacle_avoidance", t, x, u
                     )
-                else:
-                    obs_constraints = (
-                        ctrl_manager.mpc.getStateInputInequalityConstraintValue(
-                            "obstacle_avoidance", t, x, u
-                        )
-                    )
+                )
                 logger.append("collision_pair_distances", obs_constraints)
 
             # TODO eventually it would be nice to also compute this directly
